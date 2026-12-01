@@ -3,7 +3,8 @@
 #
 # Symlinks `~/.ssh`, `~/.aws`, `~/.midway`, `~/.claude`, `~/.codex`, and `~/.gemini`
 # from both the container home and the host home to persistent
-# storage directories, preserving existing content. Detects the user's
+# storage directories, preserving existing content (`.codex` keeps its
+# `config.toml` per home). Detects the user's
 # login shell and sets up the appropriate rc files so the interactive
 # shell sources `rc.sh`.
 #
@@ -126,9 +127,10 @@ log_log "${QUIET}" "[5/9] Setting up .claude ..."
 _home_merge_and_symlink ".claude" "${CLAUDE_HOME}"
 
 
-# Set up .codex (priority: host > Docker > persistent).
+# Set up .codex (priority: host > Docker > persistent); `config.toml` stays per home,
+# because its MCP launchers differ between host and container.
 log_log "${QUIET}" "[6/9] Setting up .codex ..."
-_home_merge_and_symlink ".codex" "${CODEX_HOME_DIR}"
+_home_merge_and_link_entries ".codex" "${CODEX_HOME_DIR}" "config.toml" "config.toml.*"
 
 # Set up .gemini (priority: host > Docker > persistent).
 log_log "${QUIET}" "[7/9] Setting up .gemini ..."
