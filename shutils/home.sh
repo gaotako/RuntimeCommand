@@ -44,11 +44,11 @@ _home_merge_and_symlink() {
     mkdir -p "${2}"
 
     if [[ ! -L "${DOCKER_HOME}/${1}" ]] && [[ -d "${DOCKER_HOME}/${1}" ]]; then
-        cp -rn "${DOCKER_HOME}/${1}/"* "${2}/" 2>/dev/null || true
+        cp -Rn "${DOCKER_HOME}/${1}/"* "${2}/" 2>/dev/null || true
     fi
 
     if [[ "${HOME}" != "${DOCKER_HOME}" ]] && [[ ! -L "${HOME}/${1}" ]] && [[ -d "${HOME}/${1}" ]]; then
-        cp -rn "${HOME}/${1}/"* "${2}/" 2>/dev/null || true
+        cp -Rn "${HOME}/${1}/"* "${2}/" 2>/dev/null || true
     fi
 
     rm -rf "${DOCKER_HOME}/${1}"
