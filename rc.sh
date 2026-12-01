@@ -236,6 +236,12 @@ if [[ -d "${HOME}/.local/bin" && ":${PATH}:" != *":${HOME}/.local/bin:"* ]]; the
     export PATH="${HOME}/.local/bin:${PATH}"
 fi
 
+# Give an interactive terminal a usable TERM when it inherited `dumb` (a container started from a
+# script); code-server's own terminals set TERM themselves.
+if [[ "${TERM:-}" == "dumb" && -t 0 && -t 1 ]]; then
+    export TERM="xterm-256color"
+fi
+
 # Activate mise for the current shell session if the binary is present.
 if [[ -f "${MISE_INSTALL_PATH}" ]]; then
     case "${_RC_SHELL}" in

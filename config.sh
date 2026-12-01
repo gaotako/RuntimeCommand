@@ -139,6 +139,17 @@ fi
 CONTAINER_NAME_DEFAULT="code-server-runtime"
 CONTAINER_NAME="${CONTAINER_NAME:-${CONTAINER_NAME_DEFAULT}}"
 
+# Terminal type baked into the container at `docker run`, which every later `exec` shell
+# inherits. The caller's TERM is used unless it is empty or `dumb`, as it is when a script,
+# cron job or agent starts the container.
+CONTAINER_TERM_DEFAULT="xterm-256color"
+if [[ -z "${CONTAINER_TERM:-}" ]]; then
+    case "${TERM:-}" in
+    "" | dumb) CONTAINER_TERM="${CONTAINER_TERM_DEFAULT}" ;;
+    *) CONTAINER_TERM="${TERM}" ;;
+    esac
+fi
+
 # Jupyter configuration defaults (SageMaker only).
 JUPYTER_CONFIG_DEFAULT="${HOME}/.jupyter/jupyter_notebook_config.py"
 JUPYTER_CONFIG="${JUPYTER_CONFIG:-${JUPYTER_CONFIG_DEFAULT}}"
