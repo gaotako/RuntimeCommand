@@ -1,7 +1,7 @@
 #!/bin/bash
 # Set up persistent home directory overrides for Docker code-server.
 #
-# Symlinks `~/.ssh`, `~/.aws`, `~/.midway`, `~/.claude`, `~/.kiro`, and `~/.codex`
+# Symlinks `~/.ssh`, `~/.aws`, `~/.midway`, `~/.claude`, `~/.codex`, and `~/.gemini`
 # from both the container home and the host home to persistent
 # storage directories, preserving existing content. Detects the user's
 # login shell and sets up the appropriate rc files so the interactive
@@ -41,6 +41,7 @@ SCRIPT_DIR="$(cd "$(dirname "${0}")" && pwd)"
 source "${SCRIPT_DIR}/shutils/argparse.sh"
 source "${SCRIPT_DIR}/shutils/log.sh"
 source "${SCRIPT_DIR}/shutils/shell.sh"
+source "${SCRIPT_DIR}/shutils/home.sh"
 
 # Portable sed in-place for macOS (BSD) and Linux (GNU).
 # BSD sed requires `sed -i ''`, while GNU sed uses `sed -i`.
@@ -72,8 +73,8 @@ SSH_HOME="${PERSISTENT_ROOT}/ssh"
 AWS_HOME="${PERSISTENT_ROOT}/aws"
 MIDWAY_HOME="${PERSISTENT_ROOT}/midway"
 CLAUDE_HOME="${PERSISTENT_ROOT}/claude"
-KIRO_HOME="${PERSISTENT_ROOT}/kiro"
 CODEX_HOME_DIR="${PERSISTENT_ROOT}/codex"
+GEMINI_HOME="${PERSISTENT_ROOT}/gemini"
 
 # Ensure DOCKER_HOME and common subdirectories exist.
 mkdir -p "${DOCKER_HOME}" "${DOCKER_HOME}/Workspace"
@@ -90,63 +91,9 @@ if [[ -f "${VIMRC_SOURCE}" ]]; then
     echo "source ${VIMRC_SOURCE}" > "${VIMRC_TARGET}"
 fi
 
-# Merge and symlink a credential directory for both Docker and host.
-#
-# Copies content from Docker home and host home into the persistent
-# target (host wins on conflicts), then replaces both with symlinks.
-# Merge priority (high to low): host > Docker > persistent.
-#
-# Also handles the passwd-home directory (the home path from /etc/passwd
-# via getpwuid), which may differ from $HOME inside Docker containers.
-# Tools like SSH use getpwuid() to resolve the home directory, so symlinks
-# must exist there as well.
-#
-# Args
-# ----
-# - `dot_name`
-#     The dotfile directory name (e.g., `.ssh`, `.aws`, `.midway`).
-# - `persistent_dir`
-#     Absolute path to the persistent storage directory.
-#
-# Returns
-# -------
-# (No-Returns)
-_merge_and_symlink() {
-    mkdir -p "${2}"
-
-    if [[ ! -L "${DOCKER_HOME}/${1}" ]] && [[ -d "${DOCKER_HOME}/${1}" ]]; then
-        cp -rn "${DOCKER_HOME}/${1}/"* "${2}/" 2>/dev/null || true
-    fi
-
-    if [[ "${HOME}" != "${DOCKER_HOME}" ]] && [[ ! -L "${HOME}/${1}" ]] && [[ -d "${HOME}/${1}" ]]; then
-        cp -rn "${HOME}/${1}/"* "${2}/" 2>/dev/null || true
-    fi
-
-    rm -rf "${DOCKER_HOME}/${1}"
-    ln -s "${2}" "${DOCKER_HOME}/${1}" || echo "WARNING: Failed to symlink \`${DOCKER_HOME}/${1}\`." >&2
-
-    if [[ "${HOME}" != "${DOCKER_HOME}" ]]; then
-        rm -rf "${HOME}/${1}"
-        ln -s "${2}" "${HOME}/${1}" || echo "WARNING: Failed to symlink \`${HOME}/${1}\`." >&2
-    fi
-
-    # Handle passwd-home: SSH and other tools use getpwuid() to resolve the
-    # home directory, which reads from /etc/passwd rather than $HOME. Inside
-    # Docker containers the passwd-home may differ from both $HOME and
-    # DOCKER_HOME (e.g., /etc/passwd is mounted from the host).
-    local PASSWD_HOME
-    PASSWD_HOME="$(getent passwd "$(whoami)" 2>/dev/null | cut -d: -f6 || true)"
-    if [[ -n "${PASSWD_HOME}" && "${PASSWD_HOME}" != "${HOME}" && "${PASSWD_HOME}" != "${DOCKER_HOME}" ]]; then
-        if [[ ! -L "${PASSWD_HOME}/${1}" || "$(readlink "${PASSWD_HOME}/${1}" 2>/dev/null)" != "${2}" ]]; then
-            rm -rf "${PASSWD_HOME}/${1}" 2>/dev/null || true
-            ln -s "${2}" "${PASSWD_HOME}/${1}" 2>/dev/null || echo "WARNING: Failed to symlink \`${PASSWD_HOME}/${1}\` (passwd-home). You may need root to create it." >&2
-        fi
-    fi
-}
-
 # Set up .ssh (priority: host > Docker > persistent).
 log_log "${QUIET}" "[2/9] Setting up .ssh ..."
-_merge_and_symlink ".ssh" "${SSH_HOME}"
+_home_merge_and_symlink ".ssh" "${SSH_HOME}"
 
 # Generate an SSH identity (ed25519 preferred, fallback to ecdsa, then rsa).
 _ssh_ensure_key() {
@@ -168,23 +115,24 @@ _ssh_ensure_key
 
 # Set up .aws (priority: host > Docker > persistent).
 log_log "${QUIET}" "[3/9] Setting up .aws ..."
-_merge_and_symlink ".aws" "${AWS_HOME}"
+_home_merge_and_symlink ".aws" "${AWS_HOME}"
 
 # Set up .midway (priority: host > Docker > persistent).
 log_log "${QUIET}" "[4/9] Setting up .midway ..."
-_merge_and_symlink ".midway" "${MIDWAY_HOME}"
+_home_merge_and_symlink ".midway" "${MIDWAY_HOME}"
 
 # Set up .claude (priority: host > Docker > persistent).
 log_log "${QUIET}" "[5/9] Setting up .claude ..."
-_merge_and_symlink ".claude" "${CLAUDE_HOME}"
+_home_merge_and_symlink ".claude" "${CLAUDE_HOME}"
 
-# Set up .kiro (priority: host > Docker > persistent).
-log_log "${QUIET}" "[6/9] Setting up .kiro ..."
-_merge_and_symlink ".kiro" "${KIRO_HOME}"
 
 # Set up .codex (priority: host > Docker > persistent).
-log_log "${QUIET}" "[7/9] Setting up .codex ..."
-_merge_and_symlink ".codex" "${CODEX_HOME_DIR}"
+log_log "${QUIET}" "[6/9] Setting up .codex ..."
+_home_merge_and_symlink ".codex" "${CODEX_HOME_DIR}"
+
+# Set up .gemini (priority: host > Docker > persistent).
+log_log "${QUIET}" "[7/9] Setting up .gemini ..."
+_home_merge_and_symlink ".gemini" "${GEMINI_HOME}"
 
 # Set up shell rc files for DOCKER_HOME and HOST HOME.
 log_log "${QUIET}" "[8/9] Setting up shell rc files ..."

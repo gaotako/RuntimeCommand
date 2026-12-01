@@ -18,6 +18,8 @@ enabled:
     uuid: e8b488af-fccf-4adf-b60c-fc7455bea107
   - id: esbenp.prettier-vscode
     uuid: 96fa4707-6983-4489-b7c5-d5ffdfdcce90
+  - id: Google.google-antigravity
+    uuid: 4060355f-c7e7-4768-a777-283f247235ff
   - id: guyskk.language-cython
     uuid: 5e32d3e3-fd88-4cd4-9f86-c81ac378ba21
   - id: iliazeus.vscode-ansi

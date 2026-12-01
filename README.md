@@ -21,22 +21,23 @@ docker/
 ├── config.sh                        Shared configuration and defaults
 ├── rc.sh                            Shell-agnostic runtime command initialization
 ├── host_commands.sh                 Host-side commands (code-server-start), sourced by rc.sh
-├── home_setup.sh                    Persistent home directory overrides (.ssh, .aws, .claude, .codex, rc files)
+├── home_setup.sh                    Persistent home directory overrides (.ssh, .aws, .claude, .codex, .gemini, rc files)
 ├── mise.sh                          Mise runtime manager installation and setup
 ├── cron_setup.sh                    Shared 4am container restart schedule
 ├── coldstart_common.sh              Shared coldstart logic (platform scripts supply hooks)
 ├── remove_common.sh                 Shared container/image removal logic
 ├── ai_agents/                       AI agent CLI installation and configuration
+│   ├── agy.sh                       Antigravity CLI (Gemini) installation and setup
 │   ├── claude.sh                    Claude Code CLI installation and setup
 │   ├── claude/
 │   │   └── settings.json            Claude Code CLI settings (model, auth, env)
 │   ├── codex.sh                     Codex CLI installation and setup
-│   ├── codex/
-│   │   └── config.toml              Codex CLI config (model, Bedrock provider)
-│   └── kiro.sh                      Kiro CLI installation and setup
+│   └── codex/
+│       └── config.toml              Codex CLI config (model, Bedrock provider)
 ├── vimrc                            Vim configuration (sourced by ~/.vimrc)
 ├── shutils/                         Shared shell utility libraries
 │   ├── argparse.sh                  Dynamic argument parser (--key value → VAR)
+│   ├── home.sh                      Persistent dotfile directory merge-and-symlink helper
 │   ├── log.sh                       BuildKit-style log indent builder
 │   └── shell.sh                     Shell handler detection (CISH), project root (RC_DIR)
 ├── code_server/                     Shared code-server settings (platform-independent)
@@ -96,6 +97,7 @@ docker/
 │   ├── remove.sh                    Remove the container (and image with --purge)
 │   └── code_server/
 │       └── coldstart.sh             Bootstrap settings symlinks on macOS
+├── AGENTS.md -> CLAUDE.md           Same rules for Codex and Antigravity (symlink)
 ├── CLAUDE.md                        AI agent rules (synchronized settings, path rules)
 └── README.md                        This file
 ```
