@@ -24,6 +24,7 @@ docker/
 ├── home_setup.sh                    Persistent home directory overrides (.ssh, .aws, .claude, .codex, .gemini, rc files)
 ├── mise.sh                          Mise runtime manager installation and setup
 ├── cron_setup.sh                    Shared 4am container restart schedule
+├── update_check.sh                  Report outdated image installs, agent CLIs, Ubuntu packages and mise runtimes
 ├── coldstart_common.sh              Shared coldstart logic (platform scripts supply hooks)
 ├── remove_common.sh                 Shared container/image removal logic
 ├── ai_agents/                       AI agent CLI installation and configuration
