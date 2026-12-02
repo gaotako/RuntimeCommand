@@ -151,9 +151,11 @@ fi
 # Remove any stale container from a previous run.
 docker rm -f "${CONTAINER_NAME}" >/dev/null 2>&1 || true
 
-# Default code-server arguments if none provided.
+# Default code-server arguments if none provided. Binds loopback only: under
+# `--network host` the bind is the host's, and `--auth none` is safe only when the
+# sole way in is an SSH tunnel to the host's `localhost`.
 if [[ ${#CS_ARGS[@]} -eq 0 ]]; then
-    CS_ARGS=("--bind-addr" "0.0.0.0:${PORT}" "--auth" "none" "${WORKSPACE}")
+    CS_ARGS=("--bind-addr" "127.0.0.1:${PORT}" "--auth" "none" "${WORKSPACE}")
 fi
 
 # Launch code-server with host networking, SELinux compat, and volume mounts.
